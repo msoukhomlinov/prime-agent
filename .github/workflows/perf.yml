@@ -1,12 +1,9 @@
-# The performance-test lane: a nightly + opt-in-per-PR benchmark of the
+# The performance-test lane: a manual and opt-in-per-PR benchmark of the
 # interactive surfaces (cold/warm start, agents view, open/switch session,
 # @ completion) over deterministic fake stores, driven through the REAL
 # release binary under a pty by `crates/pa-perf`.
 #
 # Triggers:
-#   schedule      — nightly on main (the label path is how a branch proves
-#                   itself; workflow_dispatch/schedule only fire once this
-#                   file is on main).
 #   workflow_dispatch — manual.
 #   pull_request [labeled, synchronize] — gated on the `perf-test` label:
 #                   the label IS the opt-in (deliberately including draft
@@ -30,14 +27,12 @@
 #            baseline (spread >20% across 3 CI runs) never fail the gate.
 #
 # Cache policy: Swatinem's cache with a dedicated shared-key, saved ONLY on
-# main-anchored runs (schedule, or a dispatch on main). PR legs restore and
+# manual runs on main. PR legs restore and
 # never save — PR-ref cache entries are the eviction pressure on the
 # release-build caches, and the repo sits at the 10 GB Actions-cache quota.
 name: perf
 
 on:
-  schedule:
-    - cron: "30 3 * * *"
   workflow_dispatch:
   pull_request:
     types: [labeled, synchronize]
